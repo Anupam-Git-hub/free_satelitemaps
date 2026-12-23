@@ -1,0 +1,6 @@
+{
+  "name": "TerraLens",
+  "description": "Multi-source Earth observation and coordinate map studio with Esri, OpenStreetMap, NASA GIBS, Sentinel-2, Landsat, and standalone HTML export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
