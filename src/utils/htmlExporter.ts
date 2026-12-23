@@ -109,8 +109,8 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
     .stamp { position: absolute; bottom: 10px; padding: 3px 8px; border-radius: 5px; background: rgba(11,14,23,0.9); border: 1px solid #334155; font-family: ui-monospace, monospace; font-size: 11px; color: #F1F5F9; pointer-events: none; }
     .telemetry { height: 34px; background: #0B0E17; border-top: 1px solid #1E293B; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #94A3B8; }
     .toast { position: fixed; bottom: 46px; right: 16px; background: #111827; border: 1px solid #06B6D4; color: #F8FAFC; padding: 9px 14px; border-radius: 8px; font-size: 12px; z-index: 2000; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
-    .info-btn { width: 18px; height: 18px; border-radius: 999px; border: 1px solid #475569; background: transparent; color: #94A3B8; font-size: 11px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-    .info-btn:hover, .info-btn.active { border-color: #22D3EE; color: #67E8F9; background: rgba(6,182,212,0.18); }
+    .info-btn { width: 20px; height: 20px; border-radius: 999px; border: 1px solid rgba(6,182,212,0.45); background: rgba(6,182,212,0.1); color: #67E8F9; font-size: 11px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .info-btn:hover, .info-btn.active { border-color: #22D3EE; color: #BAE6FD; background: rgba(6,182,212,0.25); }
     .info-card { background: #0B0E17; border: 1px solid rgba(6,182,212,0.35); border-radius: 8px; padding: 9px 10px; font-size: 11px; line-height: 1.5; color: #94A3B8; display: none; flex-direction: column; gap: 5px; }
     .info-card.open { display: flex; }
     .info-card strong { color: #F1F5F9; font-family: ui-monospace, monospace; }
@@ -180,9 +180,10 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
             </div>
             <div id="bandInfoCard" class="info-card">
               <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:4px;border-bottom:1px solid #1E293B;">
-                <span style="color:#67E8F9;font-weight:600;">Data, Bands &amp; Indices Guide</span>
+                <span style="color:#67E8F9;font-weight:600;">Image Categories &amp; View Guide</span>
                 <button type="button" id="bandInfoClose" style="background:none;border:none;color:#94A3B8;cursor:pointer;font-size:13px;" aria-label="Close guide">×</button>
               </div>
+              <div><strong style="color:#67E8F9;">Optical · Radar · Terrain</strong> — Optical (Sentinel-2, Landsat, HLS, MODIS) captures sunlight/color; Radar (Sentinel-1) sees through clouds; Land Cover &amp; Terrain map surface types &amp; elevation.</div>
               <div><strong>True Color</strong> — Natural photo view.</div>
               <div><strong>NIR Veg</strong> — Near-Infrared; healthy plants glow red/pink, water turns dark.</div>
               <div><strong>SWIR</strong> — Cuts haze; highlights soil, cities, dryness &amp; burn scars.</div>
@@ -1048,18 +1049,29 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
         let bandsHtml = '';
         if (pin.patch && pMeta && pMeta.bands) {
           const bm = pin.patch.bandMode;
+          const isRadar = pin.patch.scene.collection === 'sentinel-1-rtc';
+          const helpOpen = state.bandHelpPinId === pin.id;
           const idxRow = pMeta.indices
             ? '<div class="grid-4">' + ['ndvi','ndwi','ndbi','nbr'].map((k) => '<button class="preset-btn ' + (bm === k ? 'active' : '') + '" data-band="' + k + '" data-pid="' + esc(pin.id) + '">' + IDX_META[k].label + '</button>').join('') + '</div>'
             : '';
           const leg = IDX_META[bm]
             ? '<div class="legend-box"><div style="font-size:10px;color:#E2E8F0;font-weight:500;">' + esc(IDX_META[bm].title) + '</div><div class="legend-bar" style="background:' + IDX_META[bm].grad + ';"></div><div class="legend-ticks"><span>' + IDX_META[bm].lo + '</span><span>' + IDX_META[bm].mid + '</span><span>' + IDX_META[bm].hi + '</span></div></div>'
             : '';
+          const helpCard = helpOpen
+            ? '<div class="info-card open" style="font-size:10px;padding:7px 8px;gap:3px;">' + (isRadar
+                ? '<div><strong>VV/VH</strong> — Mixed radar colors (water, buildings, plants).</div><div><strong>VV</strong> — Smooth water black; buildings bright.</div><div><strong>VH</strong> — Crops, forests &amp; rough surfaces.</div>'
+                : '<div><strong>True</strong> — Natural airplane-photo colors.</div><div><strong>NIR</strong> — Healthy plants glow red; water dark.</div><div><strong>SWIR</strong> — Cuts haze; shows soil, cities &amp; burns.</div><div><strong>NDVI</strong> — Vegetation health (green = lush).</div><div><strong>NDWI</strong> — Water &amp; floods (blue = water).</div><div><strong>NDBI</strong> — Urban &amp; built-up (yellow/orange).</div><div><strong>NBR</strong> — Burn scars (red = burned).</div>') + '</div>'
+            : '';
           bandsHtml =
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+              '<span style="font-size:10px;color:#94A3B8;">' + (isRadar ? 'Radar image type' : 'Image category &amp; index') + '</span>' +
+              '<button type="button" class="info-btn ' + (helpOpen ? 'active' : '') + '" style="width:17px;height:17px;font-size:10px;" data-band-help="' + esc(pin.id) + '" title="Explain image categories &amp; indices">i</button>' +
+            '</div>' +
             '<div class="grid-3">' +
               '<button class="preset-btn ' + (bm === 'true-color' ? 'active' : '') + '" data-band="true-color" data-pid="' + esc(pin.id) + '">' + esc(pMeta.bands[0]) + '</button>' +
               '<button class="preset-btn ' + (bm === 'false-color-nir' ? 'active' : '') + '" data-band="false-color-nir" data-pid="' + esc(pin.id) + '">' + esc(pMeta.bands[1]) + '</button>' +
               '<button class="preset-btn ' + (bm === 'swir-urban' ? 'active' : '') + '" data-band="swir-urban" data-pid="' + esc(pin.id) + '">' + esc(pMeta.bands[2]) + '</button>' +
-            '</div>' + idxRow + leg;
+            '</div>' + idxRow + leg + helpCard;
         }
         const multiScene = Boolean(pin.availableScenes && pin.availableScenes.length >= 2);
         const toolsRow = pin.patch
@@ -1109,6 +1121,10 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
         const { bounds, sz } = pinGeom(p);
         const band = (p.patch && p.patch.bandMode) || 'true-color';
         p.patch = { scene: sc, bandMode: band, bounds, lengthKm: sz.lengthKm, breadthKm: sz.breadthKm, imageUrl: buildPatchUrl(sc, bounds, sz.lengthKm, sz.breadthKm, band), opacity: (p.patch && p.patch.opacity) || 1, visible: true };
+        renderAllPins();
+      });
+      list.querySelectorAll('[data-band-help]').forEach((btn) => btn.onclick = () => {
+        state.bandHelpPinId = state.bandHelpPinId === btn.dataset.bandHelp ? null : btn.dataset.bandHelp;
         renderAllPins();
       });
       list.querySelectorAll('[data-band]').forEach((btn) => btn.onclick = () => {

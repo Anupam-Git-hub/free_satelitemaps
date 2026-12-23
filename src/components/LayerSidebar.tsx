@@ -315,16 +315,16 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowBandHelp((prev) => !prev)}
-                  title="Learn what True Color, NIR Veg, SWIR, and Radar views show"
-                  aria-label="Satellite data view guide"
+                  title="Explain satellite categories, image bands, and indices"
+                  aria-label="Satellite categories and image views guide"
                   aria-expanded={showBandHelp}
-                  className={`p-0.5 rounded-full transition-colors ${
+                  className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
                     showBandHelp
-                      ? 'text-cyan-300 bg-cyan-500/20'
-                      : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800'
+                      ? 'border-cyan-400 text-cyan-200 bg-cyan-500/25'
+                      : 'border-cyan-500/45 text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20'
                   }`}
                 >
-                  <Info className="w-3.5 h-3.5" />
+                  <Info className="w-3 h-3" />
                 </button>
               </div>
               <span className="text-xs text-slate-400">{SATELLITE_COLLECTIONS.length} free · No key</span>
@@ -378,7 +378,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                 <div className="p-3 bg-[#0B0E17] border border-cyan-500/35 rounded-lg space-y-2 text-[11px] text-slate-300 leading-relaxed">
                   <div className="flex items-center justify-between gap-2 pb-1 border-b border-slate-800">
                     <span className="font-semibold text-cyan-300">
-                      Data &amp; View Modes Guide
+                      Image Categories &amp; View Guide
                     </span>
                     <button
                       type="button"
@@ -390,6 +390,12 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                     </button>
                   </div>
                   <dl className="space-y-1.5">
+                    <div>
+                      <dt className="inline font-mono font-semibold text-cyan-300">Optical · Radar · Terrain</dt>{' '}
+                      <dd className="inline text-slate-400">
+                        — <strong>Optical</strong> (Sentinel-2, Landsat, HLS, MODIS) captures sunlight &amp; color; <strong>Radar</strong> (Sentinel-1) sees through clouds &amp; night; <strong>Land Cover &amp; Terrain</strong> maps surface classes &amp; elevation.
+                      </dd>
+                    </div>
                     <div>
                       <dt className="inline font-mono font-semibold text-slate-100">True Color (RGB)</dt>{' '}
                       <dd className="inline text-slate-400">
@@ -467,13 +473,13 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                       title="Learn what date filter short names and synonyms mean"
                       aria-label="Date filter guide"
                       aria-expanded={showDateHelp}
-                      className={`p-0.5 rounded-full transition-colors ${
+                      className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
                         showDateHelp
-                          ? 'text-cyan-300 bg-cyan-500/20'
-                          : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800'
+                          ? 'border-cyan-400 text-cyan-200 bg-cyan-500/25'
+                          : 'border-cyan-500/45 text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20'
                       }`}
                     >
-                      <Info className="w-3.5 h-3.5" />
+                      <Info className="w-3 h-3" />
                     </button>
                   </div>
                   <span className="text-[11px] font-mono text-slate-400 truncate">
@@ -881,23 +887,23 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                               <div className="space-y-1.5">
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-[10px] text-slate-400">
-                                    {isRadar ? 'Radar view mode' : 'Visual & index mode'}
+                                    {isRadar ? 'Radar image type' : 'Image category & index'}
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() =>
                                       setBandHelpPinId(isPinBandHelpOpen ? null : pin.id)
                                     }
-                                    title="Explain these view modes and indices"
-                                    aria-label="Explain patch view modes"
+                                    title="Explain these image categories and indices"
+                                    aria-label="Explain patch image categories"
                                     aria-expanded={isPinBandHelpOpen}
-                                    className={`p-0.5 rounded-full transition-colors ${
+                                    className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
                                       isPinBandHelpOpen
-                                        ? 'text-cyan-300 bg-cyan-500/20'
-                                        : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800'
+                                        ? 'border-cyan-400 text-cyan-200 bg-cyan-500/25'
+                                        : 'border-cyan-500/45 text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20'
                                     }`}
                                   >
-                                    <Info className="w-3 h-3" />
+                                    <Info className="w-2.5 h-2.5" />
                                   </button>
                                 </div>
                                 <div className="grid grid-cols-3 gap-1">
