@@ -43,7 +43,9 @@ export default function App() {
   const [elevationM, setElevationM] = useState<number | null>(null);
   const [flyTrigger, setFlyTrigger] = useState<number>(0);
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+  );
   const [exportOpen, setExportOpen] = useState(false);
 
   const [layerState, setLayerState] = useState<LayerState>({
@@ -538,6 +540,9 @@ export default function App() {
   const handleOpenTimelapse = useCallback((pinId: string) => {
     const target = pinsRef.current.find((p) => p.id === pinId);
     if (!target?.availableScenes || target.availableScenes.length < 2) return;
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarCollapsed(true);
+    }
     setTimelapsePinId(pinId);
     setTimelapseFrameIdx(0);
     setTimelapsePlaying(true);
@@ -584,7 +589,7 @@ export default function App() {
   ]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0B0E17] text-slate-100 overflow-hidden">
+    <div className="h-dvh w-full flex flex-col bg-[#0B0E17] text-slate-100 overflow-hidden">
       <TopCommandBar
         onNavigate={handleNavigate}
         onShareLink={handleShareLink}
@@ -592,7 +597,7 @@ export default function App() {
         pinCount={pins.length}
       />
 
-      <main className="flex-1 flex min-h-0 overflow-hidden">
+      <main className="relative flex-1 flex min-h-0 overflow-hidden">
         <LayerSidebar
           collapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -602,9 +607,12 @@ export default function App() {
           onUpdatePatchSettings={handleUpdatePatchSettings}
           onApplySizeToAll={handleApplySizeToAll}
           pinMode={toolMode === 'pin'}
-          onTogglePinMode={() =>
-            setToolMode((m) => (m === 'pin' ? 'pan' : 'pin'))
-          }
+          onTogglePinMode={() => {
+            setToolMode((m) => (m === 'pin' ? 'pan' : 'pin'));
+            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+              setSidebarCollapsed(true);
+            }
+          }}
           pinColor={pinColor}
           onChangePinColor={setPinColor}
           pins={pins}
@@ -620,6 +628,9 @@ export default function App() {
             setCenter([pin.lat, pin.lng]);
             setZoom((z) => Math.max(z, 13));
             setFlyTrigger((n) => n + 1);
+            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+              setSidebarCollapsed(true);
+            }
           }}
           onDeletePin={(id) => {
             setPins((prev) => prev.filter((p) => p.id !== id));
@@ -729,6 +740,7 @@ export default function App() {
           onLoadAllPatches={handleLoadAllPatches}
           onDownloadPng={handleDownloadPng}
           onCopyText={handleCopyText}
+          onOpenControls={() => setSidebarCollapsed(false)}
         />
       </main>
 
@@ -784,7 +796,7 @@ export default function App() {
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-12 right-4 z-[1100] px-3.5 py-2 bg-[#111827] border border-cyan-500/60 rounded-lg shadow-xl text-xs font-mono text-slate-100"
+          className="fixed bottom-14 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:bottom-12 md:right-4 z-[1100] max-w-[90vw] px-3.5 py-2 bg-[#111827] border border-cyan-500/60 rounded-lg shadow-xl text-xs font-mono text-slate-100 text-center"
         >
           {toastMsg}
         </div>

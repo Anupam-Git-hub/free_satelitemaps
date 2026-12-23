@@ -13,6 +13,7 @@ import {
   Plus,
   Ruler,
   Satellite,
+  SlidersHorizontal,
   Trash2,
   Undo2,
 } from 'lucide-react';
@@ -74,6 +75,7 @@ interface MapViewportProps {
   onLoadAllPatches: () => void;
   onDownloadPng: (id: string) => void;
   onCopyText: (text: string, label: string) => void;
+  onOpenControls?: () => void;
 }
 
 function escapeText(str: string): string {
@@ -170,6 +172,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
   onLoadAllPatches,
   onDownloadPng,
   onCopyText,
+  onOpenControls,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -496,7 +499,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
         loadBtn.className =
-          'px-2.5 py-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold rounded text-[11px] cursor-pointer';
+          'px-3 py-2 sm:px-2.5 sm:py-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold rounded text-xs sm:text-[11px] cursor-pointer';
         loadBtn.textContent = pin.patch ? 'Refresh Dates' : 'Load New Patch';
         loadBtn.onclick = () => {
           callbacksRef.current.onLoadPinPatch(pin.id);
@@ -507,7 +510,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
           const visBtn = document.createElement('button');
           visBtn.type = 'button';
           visBtn.className =
-            'px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-[11px] text-slate-100 cursor-pointer';
+            'px-2.5 py-2 sm:px-2 sm:py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs sm:text-[11px] text-slate-100 cursor-pointer';
           visBtn.textContent = pin.patch.visible ? 'Hide' : 'Show';
           visBtn.onclick = () => {
             callbacksRef.current.onTogglePinPatchVisibility(pin.id);
@@ -517,7 +520,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
           const pngBtn = document.createElement('button');
           pngBtn.type = 'button';
           pngBtn.className =
-            'px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-[11px] text-cyan-300 cursor-pointer';
+            'px-2.5 py-2 sm:px-2 sm:py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs sm:text-[11px] text-cyan-300 cursor-pointer';
           pngBtn.textContent = 'PNG';
           pngBtn.onclick = () => {
             callbacksRef.current.onDownloadPng(pin.id);
@@ -528,7 +531,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className =
-          'px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-[11px] text-slate-100 cursor-pointer';
+          'px-2.5 py-2 sm:px-2 sm:py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs sm:text-[11px] text-slate-100 cursor-pointer';
         copyBtn.textContent = 'Copy';
         copyBtn.onclick = () => {
           callbacksRef.current.onCopyText(
@@ -541,7 +544,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className =
-          'px-2 py-1 bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 rounded text-[11px] text-rose-200 cursor-pointer';
+          'px-2.5 py-2 sm:px-2 sm:py-1 bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 rounded text-xs sm:text-[11px] text-rose-200 cursor-pointer';
         delBtn.textContent = 'Del';
         delBtn.onclick = () => {
           callbacksRef.current.onDeletePin(pin.id);
@@ -686,7 +689,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
         <div ref={containerRef} className="w-full h-full" />
 
         {/* Floating Map Tools & Quick Toggles (Top-Left) */}
-        <div className="absolute top-3 left-3 z-[400] flex flex-wrap items-center gap-2">
+        <div className="absolute top-2.5 left-2.5 right-14 md:right-auto md:top-3 md:left-3 z-[400] flex flex-wrap items-center gap-1.5 md:gap-2">
           <div
             className="flex items-center p-0.5 bg-[#111827]/95 border border-slate-800 rounded-lg shadow-lg"
             role="toolbar"
@@ -695,7 +698,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
             {(
               [
                 { id: 'pan' as MapToolMode, label: 'Pan', Icon: Hand, title: 'Pan and inspect map' },
-                { id: 'pin' as MapToolMode, label: 'Mark', Icon: MapPin, title: 'Click map to place a patch marker' },
+                { id: 'pin' as MapToolMode, label: 'Mark', Icon: MapPin, title: 'Tap map to place a patch marker' },
                 { id: 'measure' as MapToolMode, label: 'Measure', Icon: Ruler, title: 'Measure distance and area' },
                 { id: 'draw-polygon' as MapToolMode, label: 'Draw Area', Icon: Pentagon, title: 'Draw a custom polygon patch' },
               ] as const
@@ -706,7 +709,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
                 onClick={() => onChangeToolMode(id)}
                 title={title}
                 aria-pressed={toolMode === id}
-                className={`h-8 px-2.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                className={`h-10 md:h-8 px-2.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                   toolMode === id
                     ? id === 'measure'
                       ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50'
@@ -714,7 +717,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
                     : 'text-slate-300 hover:text-white border border-transparent'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4 md:w-3.5 md:h-3.5" />
                 <span className="hidden md:inline">{label}</span>
               </button>
             ))}
@@ -724,16 +727,17 @@ export const MapViewport: React.FC<MapViewportProps> = ({
             type="button"
             onClick={onToggleShowPatches}
             title="Quickly compare new satellite patches against the base map"
-            className={`h-9 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 shadow-lg transition-colors whitespace-nowrap ${
+            aria-label={patchSettings.showPatches ? 'Hide patches' : 'Show patches'}
+            className={`h-10 md:h-9 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 shadow-lg transition-colors whitespace-nowrap ${
               patchSettings.showPatches
                 ? 'bg-[#111827]/95 border-cyan-500/50 text-cyan-300'
                 : 'bg-[#111827]/95 border-slate-700 text-slate-300 hover:bg-slate-800'
             }`}
           >
             {patchSettings.showPatches ? (
-              <Eye className="w-3.5 h-3.5" />
+              <Eye className="w-4 h-4 md:w-3.5 md:h-3.5" />
             ) : (
-              <EyeOff className="w-3.5 h-3.5" />
+              <EyeOff className="w-4 h-4 md:w-3.5 md:h-3.5" />
             )}
             <span className="hidden sm:inline">
               {patchSettings.showPatches ? 'Patches: On' : 'Patches: Off'}
@@ -744,26 +748,27 @@ export const MapViewport: React.FC<MapViewportProps> = ({
             type="button"
             onClick={onToggleShowDateLabels}
             title="Show or hide capture date badges on each patch"
-            className={`h-9 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 shadow-lg transition-colors whitespace-nowrap ${
+            aria-label={patchSettings.showDateLabels ? 'Hide date labels' : 'Show date labels'}
+            className={`h-10 md:h-9 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 shadow-lg transition-colors whitespace-nowrap ${
               patchSettings.showDateLabels
                 ? 'bg-[#111827]/95 border-slate-600 text-slate-100'
                 : 'bg-[#111827]/95 border-slate-800 text-slate-400 hover:bg-slate-800'
             }`}
           >
-            <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+            <Calendar className="w-4 h-4 md:w-3.5 md:h-3.5 text-cyan-400" />
             <span className="hidden sm:inline">Dates</span>
           </button>
         </div>
 
         {/* Floating Map Controls (Top-Right) */}
-        <div className="absolute top-3 right-3 z-[400] flex flex-col gap-2">
+        <div className="absolute top-2.5 right-2.5 md:top-3 md:right-3 z-[400] flex flex-col gap-2">
           <div className="flex flex-col bg-[#111827]/95 border border-slate-800 rounded-lg overflow-hidden shadow-lg">
             <button
               type="button"
               onClick={() => mapRef.current?.zoomIn()}
               title="Zoom in"
               aria-label="Zoom in"
-              className="w-9 h-9 flex items-center justify-center text-slate-200 hover:bg-slate-800 border-b border-slate-800 transition-colors"
+              className="w-10 h-10 md:w-9 md:h-9 flex items-center justify-center text-slate-200 hover:bg-slate-800 border-b border-slate-800 transition-colors"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -772,7 +777,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
               onClick={() => mapRef.current?.zoomOut()}
               title="Zoom out"
               aria-label="Zoom out"
-              className="w-9 h-9 flex items-center justify-center text-slate-200 hover:bg-slate-800 transition-colors"
+              className="w-10 h-10 md:w-9 md:h-9 flex items-center justify-center text-slate-200 hover:bg-slate-800 transition-colors"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -783,29 +788,47 @@ export const MapViewport: React.FC<MapViewportProps> = ({
             onClick={onLoadAllPatches}
             title="Load latest patches for all marked positions"
             aria-label="Load latest patches for all marked positions"
-            className="w-9 h-9 rounded-lg bg-[#111827]/95 border border-slate-800 text-cyan-400 hover:bg-slate-800 flex items-center justify-center shadow-lg transition-colors"
+            className="w-10 h-10 md:w-9 md:h-9 rounded-lg bg-[#111827]/95 border border-slate-800 text-cyan-400 hover:bg-slate-800 flex items-center justify-center shadow-lg transition-colors"
           >
             <Satellite className="w-4 h-4" />
           </button>
         </div>
 
+        {/* Mobile Thumb-Zone Controls Launcher */}
+        {onOpenControls && (
+          <button
+            type="button"
+            onClick={onOpenControls}
+            aria-label="Open map layers and pins controls"
+            className="md:hidden absolute bottom-3 left-2.5 z-[400] h-11 px-3.5 rounded-xl bg-[#111827]/95 border border-cyan-500/50 text-slate-100 text-xs font-semibold flex items-center gap-2 shadow-xl active:scale-95 transition-transform"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-cyan-400 shrink-0" />
+            <span>Controls</span>
+            {pins.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px] leading-none">
+                {pins.length}
+              </span>
+            )}
+          </button>
+        )}
+
         {/* Active Tool Readout Cards */}
         {toolMode === 'pin' && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[400] px-4 py-2 bg-[#0B0E17]/95 border border-cyan-500/60 rounded-lg text-xs text-cyan-200 flex items-center gap-2 pointer-events-none shadow-xl whitespace-nowrap">
-            <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="absolute bottom-16 md:bottom-4 left-1/2 -translate-x-1/2 z-[400] max-w-[calc(100vw-20px)] px-3.5 py-2 bg-[#0B0E17]/95 border border-cyan-500/60 rounded-lg text-xs text-cyan-200 flex items-center justify-center gap-2 pointer-events-none shadow-xl text-center">
+            <Crosshair className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             <span>
-              Click map to place a {patchSettings.patchSize.lengthKm} ×{' '}
-              {patchSettings.patchSize.breadthKm} km patch marker
+              Tap map to mark {patchSettings.patchSize.lengthKm} ×{' '}
+              {patchSettings.patchSize.breadthKm} km patch
             </span>
           </div>
         )}
 
         {toolMode === 'measure' && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[400] px-3.5 py-2 bg-[#0B0E17]/95 border border-amber-500/60 rounded-lg text-xs text-amber-200 flex items-center gap-3 shadow-xl">
+          <div className="absolute bottom-16 md:bottom-4 left-1/2 -translate-x-1/2 z-[400] max-w-[calc(100vw-20px)] px-3 py-2 bg-[#0B0E17]/95 border border-amber-500/60 rounded-lg text-xs text-amber-200 flex flex-wrap items-center justify-center gap-2 shadow-xl">
             <Ruler className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="font-mono tabular-nums whitespace-nowrap">
+            <span className="font-mono tabular-nums">
               {measurePoints.length === 0
-                ? 'Click points to measure distance & area'
+                ? 'Tap points to measure distance & area'
                 : measurePoints.length === 1
                   ? 'Add 2nd point for distance'
                   : measurePoints.length === 2
@@ -815,22 +838,22 @@ export const MapViewport: React.FC<MapViewportProps> = ({
                       )} · Area: ${formatArea(computePolygonAreaKm2(measurePoints))}`}
             </span>
             {measurePoints.length > 0 && (
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={onUndoMeasurePoint}
                   aria-label="Undo last point"
-                  className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200"
+                  className="w-9 h-9 md:w-7 md:h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center"
                 >
-                  <Undo2 className="w-3.5 h-3.5" />
+                  <Undo2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={onClearMeasure}
                   aria-label="Clear measurement"
-                  className="p-1 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-200"
+                  className="w-9 h-9 md:w-7 md:h-7 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-200 flex items-center justify-center"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                 </button>
               </div>
             )}
@@ -838,19 +861,19 @@ export const MapViewport: React.FC<MapViewportProps> = ({
         )}
 
         {toolMode === 'draw-polygon' && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[400] px-3.5 py-2 bg-[#0B0E17]/95 border border-cyan-500/60 rounded-lg text-xs text-cyan-200 flex items-center gap-3 shadow-xl">
+          <div className="absolute bottom-16 md:bottom-4 left-1/2 -translate-x-1/2 z-[400] max-w-[calc(100vw-20px)] px-3 py-2 bg-[#0B0E17]/95 border border-cyan-500/60 rounded-lg text-xs text-cyan-200 flex flex-wrap items-center justify-center gap-2 shadow-xl">
             <Pentagon className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span className="font-mono tabular-nums whitespace-nowrap">
+            <span className="font-mono tabular-nums">
               {draftPolygon.length < 3
-                ? `Click polygon corners (${draftPolygon.length}/3 min)`
+                ? `Tap corners (${draftPolygon.length}/3 min)`
                 : `${draftPolygon.length} corners · ${formatArea(computePolygonAreaKm2(draftPolygon))}`}
             </span>
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               {draftPolygon.length >= 3 && (
                 <button
                   type="button"
                   onClick={onFinishDraftPolygon}
-                  className="px-2.5 py-1 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-[11px] whitespace-nowrap"
+                  className="h-9 md:h-7 px-3 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs md:text-[11px] whitespace-nowrap"
                 >
                   Finish Shape
                 </button>
@@ -861,17 +884,17 @@ export const MapViewport: React.FC<MapViewportProps> = ({
                     type="button"
                     onClick={onUndoDraftPolygonPoint}
                     aria-label="Undo corner"
-                    className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200"
+                    className="w-9 h-9 md:w-7 md:h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center"
                   >
-                    <Undo2 className="w-3.5 h-3.5" />
+                    <Undo2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={onClearDraftPolygon}
                     aria-label="Clear shape"
-                    className="p-1 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-200"
+                    className="w-9 h-9 md:w-7 md:h-7 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-200 flex items-center justify-center"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                   </button>
                 </>
               )}
@@ -881,10 +904,10 @@ export const MapViewport: React.FC<MapViewportProps> = ({
       </div>
 
       {/* Bottom Coordinate & Elevation Telemetry Strip */}
-      <div className="h-9 bg-[#0B0E17] border-t border-slate-800 px-4 flex items-center justify-between gap-4 text-[11px] font-mono tabular-nums text-slate-300 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="min-h-[40px] md:h-9 bg-[#0B0E17] border-t border-slate-800 px-2.5 md:px-4 py-1 md:py-0 pb-[max(4px,env(safe-area-inset-bottom))] md:pb-0 flex items-center justify-between gap-2 md:gap-4 text-[11px] font-mono tabular-nums text-slate-300 shrink-0">
+        <div className="flex items-center gap-2 md:gap-3 min-w-0">
           <span className="truncate">
-            <span className="text-slate-500 mr-1">Cursor</span>
+            <span className="hidden sm:inline text-slate-500 mr-1">Cursor</span>
             {pointerCoords
               ? formatDecimal(pointerCoords[0], pointerCoords[1], 5)
               : formatDecimal(center[0], center[1], 5)}
@@ -894,15 +917,24 @@ export const MapViewport: React.FC<MapViewportProps> = ({
           </span>
           <span className="whitespace-nowrap text-slate-200" title="Terrain elevation above sea level (Open-Meteo)">
             <span className="text-slate-500 mr-1">Elev</span>
-            {elevationM !== null
-              ? `${Math.round(elevationM)} m (${Math.round(elevationM * 3.28084)} ft)`
-              : '--'}
+            {elevationM !== null ? (
+              <>
+                {Math.round(elevationM)} m
+                <span className="hidden sm:inline">
+                  {' '}
+                  ({Math.round(elevationM * 3.28084)} ft)
+                </span>
+              </>
+            ) : (
+              '--'
+            )}
           </span>
           <span className="text-slate-700" aria-hidden="true">
             |
           </span>
           <span className="whitespace-nowrap">
-            <span className="text-slate-500 mr-1">Zoom</span>
+            <span className="hidden sm:inline text-slate-500 mr-1">Zoom </span>
+            <span className="sm:hidden text-slate-500">z</span>
             {zoom}
           </span>
           <span className="hidden lg:inline text-slate-700" aria-hidden="true">
@@ -918,10 +950,11 @@ export const MapViewport: React.FC<MapViewportProps> = ({
           onClick={() =>
             onCopyText(formatDecimal(center[0], center[1], 5), 'Map center coordinates')
           }
-          className="flex items-center gap-1.5 text-slate-300 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0"
+          className="min-h-[32px] px-1.5 flex items-center gap-1.5 text-slate-300 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0"
         >
-          <Copy className="w-3 h-3" />
-          <span>Copy Center</span>
+          <Copy className="w-3.5 h-3.5 md:w-3 md:h-3" />
+          <span className="hidden sm:inline">Copy Center</span>
+          <span className="sm:hidden">Copy</span>
         </button>
       </div>
     </div>

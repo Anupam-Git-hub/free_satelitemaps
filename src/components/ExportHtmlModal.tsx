@@ -71,10 +71,10 @@ export const ExportHtmlModal: React.FC<ExportHtmlModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/70 flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl bg-[#111827] border border-slate-800 rounded-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-          <div>
+    <div className="fixed inset-0 z-[1000] bg-black/70 flex items-center justify-center p-2.5 sm:p-4">
+      <div className="w-full max-w-2xl bg-[#111827] border border-slate-800 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] pb-[env(safe-area-inset-bottom)]">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800 flex items-start justify-between gap-3 shrink-0">
+          <div className="min-w-0">
             <h3 className="text-base font-semibold text-slate-100">
               Export Standalone HTML Map
             </h3>
@@ -86,13 +86,13 @@ export const ExportHtmlModal: React.FC<ExportHtmlModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close export modal"
-            className="p-1.5 rounded text-slate-400 hover:text-slate-100 hover:bg-slate-800"
+            className="w-10 h-10 md:w-8 md:h-8 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 flex items-center justify-center shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5 md:w-4 md:h-4" />
           </button>
         </div>
 
-        <div className="p-5 space-y-4 overflow-y-auto">
+        <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="space-y-1.5 block">
               <span className="text-xs font-medium text-slate-300">Page Title</span>
@@ -100,7 +100,7 @@ export const ExportHtmlModal: React.FC<ExportHtmlModalProps> = ({
                 type="text"
                 value={mapTitle}
                 onChange={(e) => setMapTitle(e.target.value)}
-                className="w-full h-9 px-3 bg-[#0B0E17] border border-slate-800 rounded-md text-xs text-slate-100 focus:outline-none focus:border-cyan-500"
+                className="w-full h-11 md:h-9 px-3 bg-[#0B0E17] border border-slate-800 rounded-md text-sm md:text-xs text-slate-100 focus:outline-none focus:border-cyan-500"
               />
             </label>
             <label className="space-y-1.5 block">
@@ -109,7 +109,7 @@ export const ExportHtmlModal: React.FC<ExportHtmlModalProps> = ({
                 type="text"
                 value={filename}
                 onChange={(e) => setFilename(e.target.value)}
-                className="w-full h-9 px-3 bg-[#0B0E17] border border-slate-800 rounded-md text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-500"
+                className="w-full h-11 md:h-9 px-3 bg-[#0B0E17] border border-slate-800 rounded-md text-sm md:text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-500"
               />
             </label>
           </div>
@@ -143,7 +143,7 @@ export const ExportHtmlModal: React.FC<ExportHtmlModalProps> = ({
             <button
               type="button"
               onClick={() => setShowPreview((v) => !v)}
-              className="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5"
+              className="min-h-[36px] text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5"
             >
               <Code2 className="w-3.5 h-3.5" />
               <span>{showPreview ? 'Hide HTML Source' : 'Inspect Generated HTML Source'}</span>
@@ -160,11 +160,11 @@ export const ExportHtmlModal: React.FC<ExportHtmlModalProps> = ({
           )}
         </div>
 
-        <div className="px-5 py-3.5 bg-[#0B0E17] border-t border-slate-800 flex items-center justify-end gap-2">
+        <div className="px-4 sm:px-5 py-3.5 bg-[#0B0E17] border-t border-slate-800 flex flex-wrap items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={handleCopyCode}
-            className="h-9 px-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md text-xs font-medium text-slate-100 flex items-center gap-1.5 transition-colors"
+            className="h-11 md:h-9 px-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md text-xs font-medium text-slate-100 flex items-center gap-1.5 transition-colors"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied' : 'Copy HTML'}</span>
@@ -172,7 +172,7 @@ export const ExportHtmlModal: React.FC<ExportHtmlModalProps> = ({
           <button
             type="button"
             onClick={handleDownload}
-            className="h-9 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs rounded-md flex items-center gap-2 transition-colors"
+            className="h-11 md:h-9 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs rounded-md flex items-center gap-2 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download .html</span>

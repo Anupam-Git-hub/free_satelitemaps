@@ -28,13 +28,13 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
   const parsedCoord = parseCoordinateInput(query);
 
   useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
+    const handleOutside = (e: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setDropdownOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -80,21 +80,26 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
   };
 
   return (
-    <header className="h-14 bg-[#0B0E17] border-b border-slate-800 px-4 flex items-center justify-between gap-8 shrink-0 z-30">
+    <header className="bg-[#0B0E17] border-b border-slate-800 px-3 py-2 md:py-0 md:h-14 md:px-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-8 shrink-0 z-30">
       {/* Zone 1: Single-line Brand Wordmark */}
-      <div className="flex items-center shrink-0">
-        <span className="text-lg font-semibold tracking-tight text-slate-100 whitespace-nowrap shrink-0">
+      <div className="flex items-center shrink-0 order-1">
+        <span className="text-base md:text-lg font-semibold tracking-tight text-slate-100 whitespace-nowrap shrink-0">
           TerraLens
         </span>
       </div>
 
-      {/* Zone 2: Coordinate & Place Search Bar */}
-      <div ref={containerRef} className="relative flex-1 max-w-2xl">
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <div className="relative flex-1">
+      {/* Zone 2: Coordinate & Place Search Bar (full-width row 2 on Android, centered on desktop) */}
+      <div
+        ref={containerRef}
+        className="relative w-full md:w-auto md:flex-1 md:max-w-2xl order-3 md:order-2"
+      >
+        <form onSubmit={handleSubmit} className="flex items-center gap-1.5 md:gap-2">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
+              inputMode="search"
+              enterKeyHint="search"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -103,12 +108,12 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
               onFocus={() => {
                 if (results.length > 0 || error) setDropdownOpen(true);
               }}
-              placeholder="Search coordinates (28.6139, 77.2090 or 40°42'46&quot;N 74°00'21&quot;W) or place name..."
+              placeholder="Coordinates or place name..."
               aria-label="Search coordinates or place name"
-              className="w-full h-9 pl-9 pr-24 bg-[#111827] border border-slate-800 rounded-md text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+              className="w-full h-10 md:h-9 pl-9 pr-16 md:pr-24 bg-[#111827] border border-slate-800 rounded-lg md:rounded-md text-base md:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
             />
             {parsedCoord && (
-              <span className="absolute right-8 top-1/2 -translate-y-1/2 text-[11px] font-mono text-cyan-400 pointer-events-none">
+              <span className="absolute right-9 top-1/2 -translate-y-1/2 text-[11px] font-mono text-cyan-400 pointer-events-none">
                 {parsedCoord.format === 'dms' ? 'DMS' : 'Lat/Lng'}
               </span>
             )}
@@ -122,9 +127,9 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
                   setDropdownOpen(false);
                 }}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-200"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-200"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4 md:w-3.5 md:h-3.5" />
               </button>
             )}
           </div>
@@ -133,42 +138,43 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
             type="button"
             onClick={() => setDropPinOnSearch((v) => !v)}
             title="Automatically drop a session pin when navigating"
-            className={`h-9 px-3 rounded-md border text-xs font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+            aria-label="Toggle auto-pin on search"
+            className={`h-10 md:h-9 px-2.5 md:px-3 rounded-lg md:rounded-md border text-xs font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
               dropPinOnSearch
                 ? 'bg-cyan-950/50 border-cyan-500/60 text-cyan-300'
                 : 'bg-[#111827] border-slate-800 text-slate-400 hover:text-slate-200'
             }`}
           >
-            <MapPin className="w-3.5 h-3.5" />
-            <span>Auto-Pin</span>
+            <MapPin className="w-4 h-4 md:w-3.5 md:h-3.5" />
+            <span className="hidden sm:inline">Auto-Pin</span>
           </button>
 
           <button
             type="submit"
             disabled={searching}
-            className="h-9 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-60"
+            className="h-10 md:h-9 px-3.5 md:px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-medium rounded-lg md:rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             {searching ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-4 h-4 md:w-3.5 md:h-3.5 animate-spin" />
             ) : (
-              <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+              <Crosshair className="w-4 h-4 md:w-3.5 md:h-3.5 text-cyan-400" />
             )}
             <span>Go</span>
           </button>
         </form>
 
         {dropdownOpen && (results.length > 0 || error) && (
-          <div className="absolute left-0 right-0 top-11 bg-[#111827] border border-slate-800 rounded-md shadow-2xl overflow-hidden z-50">
+          <div className="absolute left-0 right-0 top-11 bg-[#111827] border border-slate-800 rounded-lg shadow-2xl overflow-hidden z-50">
             {error ? (
-              <div className="px-3 py-2.5 text-xs text-amber-400">{error}</div>
+              <div className="px-3 py-3 text-xs text-amber-400">{error}</div>
             ) : (
-              <ul className="divide-y divide-slate-800/80 max-h-64 overflow-y-auto">
+              <ul className="divide-y divide-slate-800/80 max-h-60 overflow-y-auto">
                 {results.map((item) => (
                   <li key={item.placeId}>
                     <button
                       type="button"
                       onClick={() => handleSelectPlace(item)}
-                      className="w-full text-left px-3 py-2 hover:bg-slate-800/70 transition-colors flex items-center justify-between gap-3"
+                      className="w-full text-left px-3 py-3 md:py-2 hover:bg-slate-800/70 transition-colors flex items-center justify-between gap-3"
                     >
                       <span className="text-xs text-slate-200 truncate">{item.displayName}</span>
                       <span className="text-[11px] font-mono tabular-nums text-cyan-400 whitespace-nowrap shrink-0">
@@ -184,12 +190,13 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
       </div>
 
       {/* Zone 3: Primary Actions */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 md:gap-2 shrink-0 order-2 md:order-3">
         <button
           type="button"
           onClick={onShareLink}
           title="Copy a shareable link with all marked pins, shapes, and settings"
-          className="h-9 px-3 bg-[#111827] hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-xs rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          aria-label="Copy shareable link"
+          className="h-9 px-2.5 md:px-3 bg-[#111827] hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-xs rounded-lg md:rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <Share2 className="w-3.5 h-3.5 text-cyan-400" />
           <span className="hidden sm:inline">Share</span>
@@ -197,10 +204,11 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
         <button
           type="button"
           onClick={onOpenExport}
-          className="h-9 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs rounded-md transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
+          className="h-9 px-3 md:px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs rounded-lg md:rounded-md transition-colors flex items-center gap-1.5 md:gap-2 whitespace-nowrap shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>Export HTML{pinCount > 0 ? ` (${pinCount})` : ''}</span>
+          <span className="sm:hidden">Export{pinCount > 0 ? ` (${pinCount})` : ''}</span>
+          <span className="hidden sm:inline">Export HTML{pinCount > 0 ? ` (${pinCount})` : ''}</span>
         </button>
       </div>
     </header>

@@ -36,13 +36,13 @@ export const PngPreviewModal: React.FC<PngPreviewModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[1060] bg-black/75 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[1060] bg-black/75 flex items-center justify-center p-2.5 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Exported PNG patch"
     >
-      <div className="w-full max-w-2xl bg-[#111827] border border-slate-700 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-4 py-3 bg-[#0B0E17] border-b border-slate-800 flex items-center justify-between gap-3">
+      <div className="w-full max-w-2xl bg-[#111827] border border-slate-700 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] pb-[env(safe-area-inset-bottom)]">
+        <div className="px-3.5 sm:px-4 py-3 bg-[#0B0E17] border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-slate-100 truncate">
               PNG Snapshot Ready
@@ -55,28 +55,28 @@ export const PngPreviewModal: React.FC<PngPreviewModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close PNG preview"
-            className="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 flex items-center justify-center shrink-0"
+            className="w-10 h-10 md:w-8 md:h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 flex items-center justify-center shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5 md:w-4 md:h-4" />
           </button>
         </div>
 
-        <div className="p-4 bg-[#07090E] flex flex-col items-center justify-center overflow-auto">
+        <div className="p-3.5 sm:p-4 bg-[#07090E] flex flex-col items-center justify-center overflow-auto flex-1">
           <img
             src={result.dataUrl}
             alt={result.filename}
-            className="max-w-full max-h-[60vh] rounded-lg border border-slate-800 shadow-lg"
+            className="max-w-full max-h-[55dvh] rounded-lg border border-slate-800 shadow-lg"
           />
           <p className="mt-2.5 text-[11px] text-slate-400 text-center">
-            If automatic download did not start, click <strong>Save .PNG</strong> below or right-click the image and choose <strong>Save image as…</strong>
+            If automatic download did not start, tap <strong>Save .PNG</strong> below or press and hold the image to save.
           </p>
         </div>
 
-        <div className="px-4 py-3 bg-[#0B0E17] border-t border-slate-800 flex items-center justify-end gap-2">
+        <div className="px-3.5 sm:px-4 py-3 bg-[#0B0E17] border-t border-slate-800 flex flex-wrap items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={handleCopyImage}
-            className="h-9 px-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md text-xs font-medium text-slate-100 flex items-center gap-1.5"
+            className="h-11 md:h-9 px-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md text-xs font-medium text-slate-100 flex items-center gap-1.5"
           >
             {copied ? (
               <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -90,7 +90,7 @@ export const PngPreviewModal: React.FC<PngPreviewModalProps> = ({
             href={result.dataUrl}
             download={result.filename}
             onClick={() => onToast(`Saving ${result.filename}`)}
-            className="h-9 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs rounded-md flex items-center gap-2 no-underline"
+            className="h-11 md:h-9 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs rounded-md flex items-center gap-2 no-underline"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Save .PNG</span>

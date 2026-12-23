@@ -136,7 +136,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
 
   if (collapsed) {
     return (
-      <aside className="w-12 bg-[#111827] border-r border-slate-800 flex flex-col items-center py-3 gap-2 shrink-0 z-20">
+      <aside className="hidden md:flex w-12 bg-[#111827] border-r border-slate-800 flex-col items-center py-3 gap-2 shrink-0 z-20">
         <button
           type="button"
           onClick={onToggleCollapse}
@@ -185,50 +185,62 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
   const activeMeta = getCollectionMeta(patchSettings.collection);
 
   return (
-    <aside className="w-[388px] max-w-[92vw] bg-[#111827] border-r border-slate-800 flex flex-col h-full shrink-0 z-20 overflow-hidden">
-      {/* Comfortable Tab Bar */}
-      <div className="px-4 pt-3 pb-2 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 bg-[#0D1320]">
-        <div className="flex-1 grid grid-cols-2 gap-1 p-1 bg-[#0B0E17] border border-slate-800 rounded-lg">
+    <div className="fixed inset-0 z-[900] flex flex-col justify-end md:static md:inset-auto md:z-20 md:block md:h-full md:shrink-0">
+      <div
+        className="fixed inset-0 bg-black/60 backdrop-blur-[1px] md:hidden"
+        onClick={onToggleCollapse}
+        aria-hidden="true"
+      />
+      <aside className="relative w-full md:w-[388px] max-h-[82dvh] md:max-h-none md:h-full bg-[#111827] border-t md:border-t-0 md:border-r border-slate-700/80 md:border-slate-800 rounded-t-2xl md:rounded-none flex flex-col shrink-0 z-10 overflow-hidden shadow-2xl md:shadow-none pb-[env(safe-area-inset-bottom)]">
+        {/* Mobile Drag Handle Affordance */}
+        <div className="flex justify-center pt-2 pb-0.5 md:hidden bg-[#0D1320] shrink-0">
+          <div className="w-10 h-1 rounded-full bg-slate-600" />
+        </div>
+
+        {/* Comfortable Tab Bar */}
+        <div className="px-4 pt-2 md:pt-3 pb-2 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 bg-[#0D1320]">
+          <div className="flex-1 grid grid-cols-2 gap-1 p-1 bg-[#0B0E17] border border-slate-800 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setActiveTab('patches')}
+              className={`h-10 md:h-8 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                activeTab === 'patches'
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>Patches ({pins.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('layers')}
+              className={`h-10 md:h-8 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                activeTab === 'layers'
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Base & Daily</span>
+            </button>
+          </div>
+
           <button
             type="button"
-            onClick={() => setActiveTab('patches')}
-            className={`h-8 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
-              activeTab === 'patches'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                : 'text-slate-400 hover:text-slate-200 border border-transparent'
-            }`}
+            onClick={onToggleCollapse}
+            title="Close panel"
+            aria-label="Close panel"
+            className="h-10 w-10 md:h-9 md:w-9 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 flex items-center justify-center transition-colors shrink-0"
           >
-            <MapPin className="w-3.5 h-3.5" />
-            <span>Patches ({pins.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('layers')}
-            className={`h-8 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
-              activeTab === 'layers'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                : 'text-slate-400 hover:text-slate-200 border border-transparent'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Base & Daily</span>
+            <ChevronLeft className="hidden md:block w-4 h-4" />
+            <X className="md:hidden w-4 h-4" />
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          title="Collapse sidebar"
-          aria-label="Collapse sidebar"
-          className="h-9 w-9 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 flex items-center justify-center transition-colors shrink-0"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Scrollable Tab Body */}
-      {activeTab === 'patches' ? (
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-800/90">
+        {/* Scrollable Tab Body */}
+        {activeTab === 'patches' ? (
+          <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-slate-800/90">
           {/* 1. Patch Dimensions (Length x Breadth) */}
           <section className="p-4 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
@@ -254,7 +266,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                     const val = Math.max(0.5, Math.min(25, Number(e.target.value) || 0.5));
                     onApplySizeToAll({ lengthKm: val, breadthKm });
                   }}
-                  className="w-full h-9 px-3 bg-[#0B0E17] border border-slate-700/80 rounded-md text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500"
+                  className="w-full h-11 md:h-9 px-3 bg-[#0B0E17] border border-slate-700/80 rounded-md text-base md:text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500"
                 />
               </label>
 
@@ -270,7 +282,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                     const val = Math.max(0.5, Math.min(25, Number(e.target.value) || 0.5));
                     onApplySizeToAll({ lengthKm, breadthKm: val });
                   }}
-                  className="w-full h-9 px-3 bg-[#0B0E17] border border-slate-700/80 rounded-md text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500"
+                  className="w-full h-11 md:h-9 px-3 bg-[#0B0E17] border border-slate-700/80 rounded-md text-base md:text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500"
                 />
               </label>
             </div>
@@ -289,7 +301,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                         breadthKm: preset.breadthKm,
                       })
                     }
-                    className={`flex-1 h-8 rounded-md text-xs font-mono border transition-colors ${
+                    className={`flex-1 h-9 md:h-8 rounded-md text-xs font-mono border transition-colors ${
                       active
                         ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 font-medium'
                         : 'bg-[#0B0E17] border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
@@ -339,7 +351,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                   })
                 }
                 aria-label="Choose satellite source"
-                className="w-full h-10 px-3 bg-[#0B0E17] border border-slate-700/90 rounded-lg text-xs font-medium text-slate-100 focus:outline-none focus:border-cyan-500"
+                className="w-full h-11 md:h-10 px-3 bg-[#0B0E17] border border-slate-700/90 rounded-lg text-sm md:text-xs font-medium text-slate-100 focus:outline-none focus:border-cyan-500"
               >
                 <optgroup label="Optical Satellites">
                   {SATELLITE_COLLECTIONS.filter((c) => c.category === 'optical').map(
@@ -571,7 +583,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                             lookbackDays: opt.days,
                           })
                         }
-                        className={`h-8 rounded-md text-xs font-medium border transition-colors ${
+                        className={`h-9 md:h-8 rounded-md text-xs font-medium border transition-colors ${
                           active
                             ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300'
                             : 'bg-[#0B0E17] border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
@@ -595,7 +607,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                           onUpdatePatchSettings({ dateFrom: e.target.value })
                         }
                         aria-label="Start date for satellite patch search"
-                        className="w-full h-9 px-2.5 bg-[#0B0E17] border border-slate-700/80 rounded-md text-xs font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500"
+                        className="w-full h-11 md:h-9 px-2.5 bg-[#0B0E17] border border-slate-700/80 rounded-md text-sm md:text-xs font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500"
                       />
                     </label>
                     <label className="space-y-1 block">
@@ -608,7 +620,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                           onUpdatePatchSettings({ dateTo: e.target.value })
                         }
                         aria-label="End date for satellite patch search"
-                        className="w-full h-9 px-2.5 bg-[#0B0E17] border border-slate-700/80 rounded-md text-xs font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500"
+                        className="w-full h-11 md:h-9 px-2.5 bg-[#0B0E17] border border-slate-700/80 rounded-md text-sm md:text-xs font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500"
                       />
                     </label>
                   </div>
@@ -621,26 +633,26 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
             )}
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer py-1">
                 <input
                   type="checkbox"
                   checked={patchSettings.showPatches}
                   onChange={(e) =>
                     onUpdatePatchSettings({ showPatches: e.target.checked })
                   }
-                  className="accent-cyan-500 rounded"
+                  className="w-4 h-4 accent-cyan-500 rounded"
                 />
                 <span>Show New Patches</span>
               </label>
 
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer py-1">
                 <input
                   type="checkbox"
                   checked={patchSettings.showDateLabels}
                   onChange={(e) =>
                     onUpdatePatchSettings({ showDateLabels: e.target.checked })
                   }
-                  className="accent-cyan-500 rounded"
+                  className="w-4 h-4 accent-cyan-500 rounded"
                 />
                 <span>Show Dates on Map</span>
               </label>
@@ -650,7 +662,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
               type="button"
               onClick={onLoadAllPatches}
               disabled={batchLoading || pins.length === 0}
-              className="w-full h-10 bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-semibold text-xs rounded-lg flex items-center justify-center gap-2 transition-colors"
+              className="w-full h-11 md:h-10 bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-semibold text-xs rounded-lg flex items-center justify-center gap-2 transition-colors"
             >
               {batchLoading ? (
                 <>
@@ -906,13 +918,13 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                                     <Info className="w-2.5 h-2.5" />
                                   </button>
                                 </div>
-                                <div className="grid grid-cols-3 gap-1">
+                                <div className="grid grid-cols-3 gap-1.5 md:gap-1">
                                   {modes.map((mode) => (
                                     <button
                                       key={mode.id}
                                       type="button"
                                       onClick={() => onChangePinBandMode(pin.id, mode.id)}
-                                      className={`h-7 px-1 text-[10px] font-medium rounded border transition-colors whitespace-nowrap ${
+                                      className={`h-9 md:h-7 px-1 text-[11px] md:text-[10px] font-medium rounded border transition-colors whitespace-nowrap ${
                                         pin.patch?.bandMode === mode.id
                                           ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300'
                                           : 'bg-[#0B0E17] border-slate-800 text-slate-400 hover:text-slate-200'
@@ -923,14 +935,14 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                                   ))}
                                 </div>
                                 {hasIndices && (
-                                  <div className="grid grid-cols-4 gap-1">
+                                  <div className="grid grid-cols-4 gap-1.5 md:gap-1">
                                     {SPECTRAL_INDEX_ORDER.map((idxId) => (
                                       <button
                                         key={idxId}
                                         type="button"
                                         onClick={() => onChangePinBandMode(pin.id, idxId)}
                                         title={SPECTRAL_INDEX_META[idxId].title}
-                                        className={`h-6 px-1 text-[10px] font-mono font-medium rounded border transition-colors whitespace-nowrap ${
+                                        className={`h-8 md:h-6 px-1 text-[11px] md:text-[10px] font-mono font-medium rounded border transition-colors whitespace-nowrap ${
                                           pin.patch?.bandMode === idxId
                                             ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300'
                                             : 'bg-[#0B0E17] border-slate-800 text-slate-400 hover:text-slate-200'
@@ -1003,25 +1015,25 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                           })()}
 
                           {/* Quick Tool Strip: Compare, Time-lapse, Save PNG */}
-                          <div className="flex items-center gap-1 pt-0.5">
+                          <div className="flex items-center gap-1.5 md:gap-1 pt-0.5">
                             {pin.availableScenes && pin.availableScenes.length >= 2 && (
                               <>
                                 <button
                                   type="button"
                                   onClick={() => onOpenCompare(pin.id)}
                                   title="Compare two dates side by side with a slider"
-                                  className="flex-1 h-7 px-1.5 bg-[#0B0E17] hover:bg-slate-800 border border-slate-700 rounded text-[10px] font-medium text-cyan-300 flex items-center justify-center gap-1 whitespace-nowrap"
+                                  className="flex-1 h-9 md:h-7 px-1.5 bg-[#0B0E17] hover:bg-slate-800 border border-slate-700 rounded text-[11px] md:text-[10px] font-medium text-cyan-300 flex items-center justify-center gap-1 whitespace-nowrap"
                                 >
-                                  <SlidersHorizontal className="w-3 h-3" />
+                                  <SlidersHorizontal className="w-3.5 h-3.5 md:w-3 md:h-3" />
                                   <span>Compare</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => onOpenTimelapse(pin.id)}
                                   title="Animate capture dates chronologically"
-                                  className="flex-1 h-7 px-1.5 bg-[#0B0E17] hover:bg-slate-800 border border-slate-700 rounded text-[10px] font-medium text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap"
+                                  className="flex-1 h-9 md:h-7 px-1.5 bg-[#0B0E17] hover:bg-slate-800 border border-slate-700 rounded text-[11px] md:text-[10px] font-medium text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap"
                                 >
-                                  <Play className="w-3 h-3 text-cyan-400" />
+                                  <Play className="w-3.5 h-3.5 md:w-3 md:h-3 text-cyan-400" />
                                   <span>Time-lapse</span>
                                 </button>
                               </>
@@ -1030,9 +1042,9 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                               type="button"
                               onClick={() => onDownloadPng(pin.id)}
                               title="Save this patch as a PNG image"
-                              className="flex-1 h-7 px-1.5 bg-[#0B0E17] hover:bg-slate-800 border border-slate-700 rounded text-[10px] font-medium text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap"
+                              className="flex-1 h-9 md:h-7 px-1.5 bg-[#0B0E17] hover:bg-slate-800 border border-slate-700 rounded text-[11px] md:text-[10px] font-medium text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap"
                             >
-                              <Download className="w-3 h-3 text-cyan-400" />
+                              <Download className="w-3.5 h-3.5 md:w-3 md:h-3 text-cyan-400" />
                               <span>PNG</span>
                             </button>
                           </div>
@@ -1042,7 +1054,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                           type="button"
                           onClick={() => onLoadPinPatch(pin.id)}
                           disabled={isLoading}
-                          className="w-full h-9 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 rounded-md text-xs font-medium text-slate-100 flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                          className="w-full h-11 md:h-9 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 rounded-md text-xs font-medium text-slate-100 flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
                         >
                           {isLoading ? (
                             <>
@@ -1202,7 +1214,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
         </div>
       ) : (
         /* Layers Tab */
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-800/90">
+        <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-slate-800/90">
           <section className="p-4 space-y-3.5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-100">Base Map</h2>
@@ -1248,14 +1260,14 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
 
           <section className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-100 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-100 cursor-pointer py-1">
                 <input
                   type="checkbox"
                   checked={layerState.osmOverlayEnabled}
                   onChange={(e) =>
                     onUpdateLayerState({ osmOverlayEnabled: e.target.checked })
                   }
-                  className="accent-cyan-500 rounded"
+                  className="w-4 h-4 accent-cyan-500 rounded"
                 />
                 <span>Roads & Labels Overlay</span>
               </label>
@@ -1282,12 +1294,12 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
 
           <section className="p-4 space-y-3.5">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-100 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-100 cursor-pointer py-1">
                 <input
                   type="checkbox"
                   checked={layerState.nasaEnabled}
                   onChange={(e) => onUpdateLayerState({ nasaEnabled: e.target.checked })}
-                  className="accent-cyan-500 rounded"
+                  className="w-4 h-4 accent-cyan-500 rounded"
                 />
                 <span>NASA Global Daily Feed</span>
               </label>
@@ -1317,7 +1329,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                   onClick={() =>
                     onUpdateLayerState({ nasaLayer: sensor.id, nasaEnabled: true })
                   }
-                  className={`h-8 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  className={`h-10 md:h-8 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     layerState.nasaLayer === sensor.id
                       ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                       : 'text-slate-400 hover:text-slate-200 border border-transparent'
@@ -1333,7 +1345,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                 type="button"
                 onClick={() => shiftNasaDate(-1)}
                 title="Previous day"
-                className="h-9 w-9 bg-[#0B0E17] border border-slate-700/80 hover:border-slate-600 rounded-md flex items-center justify-center text-slate-300"
+                className="h-11 w-11 md:h-9 md:w-9 bg-[#0B0E17] border border-slate-700/80 hover:border-slate-600 rounded-md flex items-center justify-center text-slate-300"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -1346,14 +1358,14 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                     onUpdateLayerState({ nasaDate: e.target.value, nasaEnabled: true })
                   }
                   aria-label="NASA GIBS pass date"
-                  className="w-full h-9 pl-9 pr-2 bg-[#0B0E17] border border-slate-700/80 rounded-md text-xs font-mono tabular-nums text-slate-200 focus:outline-none focus:border-cyan-500"
+                  className="w-full h-11 md:h-9 pl-9 pr-2 bg-[#0B0E17] border border-slate-700/80 rounded-md text-sm md:text-xs font-mono tabular-nums text-slate-200 focus:outline-none focus:border-cyan-500"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => shiftNasaDate(1)}
                 title="Next day"
-                className="h-9 w-9 bg-[#0B0E17] border border-slate-700/80 hover:border-slate-600 rounded-md flex items-center justify-center text-slate-300"
+                className="h-11 w-11 md:h-9 md:w-9 bg-[#0B0E17] border border-slate-700/80 hover:border-slate-600 rounded-md flex items-center justify-center text-slate-300"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -1382,6 +1394,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
           </section>
         </div>
       )}
-    </aside>
+      </aside>
+    </div>
   );
 };

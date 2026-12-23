@@ -26,15 +26,18 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0E17" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>${safeTitle}</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E17; color: #F1F5F9; overflow: hidden; }
-    .app { display: flex; flex-direction: column; height: 100vh; }
-    .topbar { height: 56px; background: #0B0E17; border-bottom: 1px solid #1E293B; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 1000; }
+    html, body { height: 100%; height: 100dvh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E17; color: #F1F5F9; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    .topbar { min-height: 56px; background: #0B0E17; border-bottom: 1px solid #1E293B; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 1000; }
     .brand { font-weight: 600; font-size: 16px; color: #F8FAFC; white-space: nowrap; }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
     .search-form { display: flex; align-items: center; gap: 6px; flex: 1; max-width: 540px; }
     .search-input { flex: 1; height: 34px; padding: 0 11px; background: #111827; border: 1px solid #1E293B; border-radius: 7px; color: #F1F5F9; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; outline: none; }
     .search-input:focus { border-color: #06B6D4; }
@@ -45,7 +48,7 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
     .btn-xs { height: 25px; padding: 0 6px; font-size: 10px; border-radius: 5px; }
     .btn-accent { background: #06B6D4; border-color: #22D3EE; color: #090D16; font-weight: 600; }
     .btn-accent:hover { background: #22D3EE; }
-    .workspace { flex: 1; display: flex; position: relative; overflow: hidden; }
+    .workspace { flex: 1; display: flex; position: relative; overflow: hidden; min-height: 0; }
     .sidebar { width: 376px; max-width: 92vw; background: #111827; border-right: 1px solid #1E293B; display: flex; flex-direction: column; z-index: 500; overflow: hidden; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 10px 14px; background: #0D1320; border-bottom: 1px solid #1E293B; }
     .tab-btn { height: 34px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: #94A3B8; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -115,11 +118,34 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
     .info-card.open { display: flex; }
     .info-card strong { color: #F1F5F9; font-family: ui-monospace, monospace; }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #111827; color: #F1F5F9; border: 1px solid #1E293B; }
-    .leaflet-popup-content { margin: 12px 14px; font-size: 12px; line-height: 1.5; }
+    .leaflet-popup-content-wrapper { max-width: min(86vw, 310px); }
+    .leaflet-popup-content { margin: 12px 14px; font-size: 12px; line-height: 1.5; max-width: 100%; }
+    .leaflet-container a.leaflet-popup-close-button { width: 28px; height: 28px; font-size: 18px; line-height: 28px; color: #94A3B8; }
+    @media (pointer: coarse) {
+      input[type="range"] { min-height: 28px; }
+    }
     @media (max-width: 780px) {
-      .sidebar { position: absolute; left: 0; top: 0; bottom: 0; width: 310px; transform: translateX(0); transition: transform 0.2s; }
-      .sidebar.mobile-hidden { transform: translateX(-100%); }
+      .topbar { flex-wrap: wrap; padding: 8px 10px; gap: 8px; }
+      .brand { order: 1; font-size: 15px; }
+      .topbar-actions { order: 2; margin-left: auto; }
+      .search-form { order: 3; flex: 1 1 100%; max-width: none; }
+      .search-input, select, input[type="date"], input[type="number"] { height: 42px; font-size: 16px; }
+      .btn { height: 40px; padding: 0 12px; }
+      .btn-sm { height: 36px; font-size: 12px; }
+      .btn-xs { height: 34px; padding: 0 10px; font-size: 11px; }
+      .tab-btn { height: 40px; }
+      .preset-btn { height: 36px; font-size: 11px; }
+      .tool-btn { height: 38px; padding: 0 10px; font-size: 12px; }
+      .float-btn { height: 40px; padding: 0 11px; font-size: 12px; }
+      .map-float { top: 10px; left: 10px; right: 54px; gap: 6px; }
+      .sidebar { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: 100%; max-height: 82dvh; border-right: none; border-top: 1px solid #334155; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom); transform: translateY(0); transition: transform 0.22s ease; box-shadow: 0 -16px 40px rgba(0,0,0,0.65); z-index: 950; }
+      .sidebar.mobile-hidden { transform: translateY(105%); pointer-events: none; }
+      .modal-backdrop { padding: 10px; }
+      .modal { max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom); overflow-y: auto; }
       .modal-controls { grid-template-columns: 1fr; }
+      .telemetry { min-height: 38px; height: auto; padding: 6px 10px max(6px, env(safe-area-inset-bottom)); font-size: 10.5px; gap: 8px; }
+      .toast { bottom: 52px; left: 50%; right: auto; transform: translateX(-50%); max-width: 90vw; }
+      .hud { white-space: normal; flex-wrap: wrap; justify-content: center; text-align: center; }
     }
   </style>
 </head>
@@ -128,12 +154,12 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
     <header class="topbar">
       <div class="brand">${safeTitle}</div>
       <form class="search-form" id="searchForm">
-        <input class="search-input" id="searchInput" type="text" placeholder="Search coordinates (28.6139, 77.2090 or DMS) or place..." />
+        <input class="search-input" id="searchInput" type="search" enterkeyhint="search" placeholder="Search coordinates or place..." />
         <button class="btn" type="submit">Go</button>
       </form>
-      <div style="display:flex;gap:6px;">
-        <button class="btn" id="toggleSidebarBtn" type="button">Panel</button>
-        <button class="btn btn-accent" id="shareBtn" type="button">Share Link</button>
+      <div class="topbar-actions">
+        <button class="btn" id="toggleSidebarBtn" type="button">Controls</button>
+        <button class="btn btn-accent" id="shareBtn" type="button">Share</button>
       </div>
     </header>
 
@@ -1107,7 +1133,13 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
       });
 
       list.querySelectorAll('[data-label]').forEach((inp) => inp.onchange = () => { const p = state.pins.find((x) => x.id === inp.dataset.label); if (p) { p.label = inp.value; renderAllPins(); } });
-      list.querySelectorAll('[data-fly]').forEach((b) => b.onclick = () => { const p = state.pins.find((x) => x.id === b.dataset.fly); if (p) map.flyTo([p.lat, p.lng], 13); });
+      list.querySelectorAll('[data-fly]').forEach((b) => b.onclick = () => {
+        const p = state.pins.find((x) => x.id === b.dataset.fly);
+        if (p) {
+          map.flyTo([p.lat, p.lng], 13);
+          if (window.innerWidth <= 780) document.getElementById('sidebar').classList.add('mobile-hidden');
+        }
+      });
       list.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { state.pins = state.pins.filter((x) => x.id !== b.dataset.del); renderAllPins(); });
       list.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => copyText(b.dataset.copy));
       list.querySelectorAll('[data-load]').forEach((b) => b.onclick = () => { const p = state.pins.find((x) => x.id === b.dataset.load); if (p) fetchPinScenes(p); });
@@ -1414,6 +1446,7 @@ export function generateStandaloneHtml(payload: StandaloneExportPayload): string
     map.on('mousemove', (e) => updateTelemetry(e.latlng));
     map.on('moveend zoomend', () => updateTelemetry(map.getCenter()));
 
+    if (window.innerWidth <= 780) document.getElementById('sidebar').classList.add('mobile-hidden');
     renderBase(); renderOsm(); renderNasa();
     applySizeToAll(state.lengthKm, state.breadthKm);
     syncDateControls(); syncToggleButtons(); updateTelemetry(map.getCenter());
